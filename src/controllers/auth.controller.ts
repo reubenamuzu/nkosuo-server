@@ -49,7 +49,7 @@ export async function register(req: Request, res: Response): Promise<void> {
   await redis.set(`otp:${phone}`, otp, { ex: OTP_EXPIRES_IN })
 
   try {
-    await arkesel.sendOTP(phone, otp)
+    await arkesel.sendOTP(phone, otp, fullName)
   } catch (smsErr) {
     console.error('[Register] Failed to send OTP SMS:', smsErr)
     // Still return success — OTP is stored, user can request resend
@@ -157,7 +157,8 @@ export async function verifyPhone(req: Request, res: Response): Promise<void> {
   const otp = generateOTP()
   const redis = getRedis()
   await redis.set(`otp:${phone}`, otp, { ex: OTP_EXPIRES_IN })
-  await arkesel.sendOTP(phone, otp).catch(console.error)
+  const existingUser = await User.findOne({ phone })
+  await arkesel.sendOTP(phone, otp, existingUser?.fullName).catch(console.error)
 
   success(res, null, 'OTP sent')
 }
@@ -214,7 +215,7 @@ export async function forgotPassword(req: Request, res: Response): Promise<void>
   const otp = generateOTP()
   const redis = getRedis()
   await redis.set(`pwd_otp:${phone}`, otp, { ex: OTP_EXPIRES_IN })
-  await arkesel.sendOTP(phone, otp).catch(console.error)
+  await arkesel.sendOTP(phone, otp, user.fullName).catch(console.error)
 
   success(res, null, 'OTP sent if phone is registered')
 }

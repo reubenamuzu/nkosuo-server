@@ -33,8 +33,9 @@ async function sendSMS(phone: string, message: string): Promise<void> {
   console.log(`[Arkesel] SMS accepted for ${to}: ${JSON.stringify(res.data)}`)
 }
 
-export async function sendOTP(phone: string, otp: string): Promise<void> {
-  const message = `Your Nkosuo verification code is: ${otp}. Valid for 10 minutes. Do not share. - Nkosuo Susu`
+export async function sendOTP(phone: string, otp: string, name?: string): Promise<void> {
+  const recipient = name?.trim() || 'there'
+  const message = `Hi ${recipient}, your Nkosuo OTP is ${otp}. It expires in 10 minutes. Do not share this code. - Nkosuo Susu`
   await sendSMS(phone, message)
 }
 
